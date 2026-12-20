@@ -21,13 +21,14 @@ Every close-out is saved as a small, checked change on top of the current memory
 - Files that only ever gain lines (the log and eval records) merge without clashing.
 - Direct commits to memory are rejected unless they come through the queue. This guards against accidents, not against a determined user.
 - A lock left behind by a crashed run is cleared only when it is old and no git process is running, and the user is told.
-- Edits the user made by hand are saved as their own save point first, so nothing is lost.
+- Edits the user made by hand are saved automatically as their own save point before the next landing, so nothing is lost and no one is asked. If a file was changed in the last two minutes, the landing waits until it has been quiet for that long.
 - A change that is set aside is always recorded and shown by `km status`, with a desktop notification. Telling the originating session is optional and off by default.
 
 ## Git stays out of sight
 - Messages are plain language: "Saved. Undo with `km undo`." No hashes, branch names or conflict markers.
 - First-run setup asks one yes or no question: keep a history of memory so changes can be undone?
 - `km undo` reverses the last save by adding a new change. History is never rewritten.
+- A message about a change that was set aside says what happened, why in one clause, and the next command, for example: "One close-out from Tuesday's session couldn't be saved: it changed the same line as another. Run `km status` to see both versions and pick one." The same sentence is used in `km status`, the desktop notification and the next session's greeting. Full detail (file, line, both versions) is shown only in `km status`. There is one fixed sentence per case: a clash, a failed check, and saving paused because git is missing. Each is tested in CI.
 - `km status` and `km doctor` explain what is stuck and what to do next.
 - Anything destructive asks first.
 
@@ -42,7 +43,7 @@ Runs git inside the memory folder and writes a queue folder and temporary copies
 - Not tested: an editor with unsaved changes, and a file-sync client holding a file.
 
 ## Open questions
-- Should hand edits be saved automatically, or should the user be asked first?
+- Decided: hand edits are saved automatically after a two-minute quiet period (asking would stall the queue and the unattended background job). To test before release: an editor with unsaved text overwriting a landed change, and a file-sync client holding a file.
 - Two notes that contradict each other on different lines merge without a clash. Detecting that is not covered here.
 
 ## Dependencies

@@ -12,7 +12,15 @@ An opt-in scheduled job reads the user's past sessions and grows memory from the
 - **One scheduled task, two modes.** *Seed* works back through past sessions in small chunks, newest first. *Steady* handles only new sessions.
 - **Reads session transcripts only.** Reading documents, folders or mail would be a much larger permission and is out of scope.
 - **A trial first.** For two weeks or 30 proposed changes, whichever is later, nothing is applied. A kind of change is then applied automatically only if at least 90% of that kind were accepted unchanged.
-- **Always held for the user:** deletions, retirements and anything that cannot be checked.
+- **Kinds of change the job may apply on its own, once its trial has passed:**
+  1. Add a line to the log (90%).
+  2. Add a link between two notes that already exist (90%).
+  3. Add a new note from a decision or correction in a transcript (90%).
+  4. Append a fact to an existing note (95%, shown as old and new text side by side).
+  5. Rewrite or merge notes, as a candidate written beside the original and never over it. The fixed test questions are replayed against both versions, and the candidate is applied only if it answers at least as well, loses no links, and every line of the original appears in it or is listed as dropped. It is marked "needs confirmation", and later use that contradicts it reverts it. The original stays in history.
+- **Always held for the user:** anything that cannot be checked, facts about clients or money, and notes the user has confirmed themselves.
+- **Aging.** A note that goes unused or is contradicted moves down one stage at a time: *active*, *faded* (marked stale, ranked lower), *archived* (out of the live index, found only on request), *excised* (out of the live folder, kept in history). Use moves it back up. The job may carry out every step. Each step has a minimum waiting time, and excision is announced in `km status` with its date before it happens. The waiting times are set from the trial on the user's own folder. `km status` shows counts per stage, and one command opens a full review of faded and archived notes.
+- **The list of eligible kinds can only get shorter without the user's yes.**
 - **Writes through the save queue** (see the safe saving PRD), never beside a live close-out.
 - **Reports when asked.** Each run leaves a record, shown by `km status`. It sends no messages. Any change can be undone.
 - **Quality check.** After each seed chunk, a fixed set of test questions is replayed to see whether memory got better at answering them. If it got worse, seeding stops there.
@@ -54,7 +62,7 @@ Running unattended means the checks and the undo history replace the user's conf
 Reads session transcripts on a schedule; excerpts are sent to the model as in any session. Off unless the user opts in. Needs a PRIVACY.md change and a CHANGELOG "Data handling" entry before release.
 
 ## Dependencies
-The safe saving PRD, #23, #39.
+The safe saving PRD, #23, #39, and a way to replay the test questions against two versions of one note (needed for kind 5).
 
 ## Done when
 A user can opt in, see the permissions, run the trial, and undo any change; nothing runs without opt-in; held kinds are never applied automatically; and these cases pass in CI.
