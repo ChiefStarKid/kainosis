@@ -2,7 +2,7 @@
 
 **Claude's memory only grows. This plugin tests each rule against the current model and stops loading the ones it no longer needs, so your memory gets smaller as models get better.**
 
-The model's weights belong to the vendor. The context belongs to you. The Kainosis plugin tunes that context against measured results: it tests each rule on the current model and retires the ones it no longer needs.
+The model's weights belong to the vendor. The context belongs to you. The Kainosis plugin tunes that context against measured results: it tests each rule on the current model and retires the ones it no longer needs. It is designed for a metered, budgeted token allowance. Where tokens are plentiful it is still useful, but more for keeping that context accurate: the window is still a hard limit, and notes still go stale and conflict. A design goal, not a measured result.
 
 Topics: `llm-wiki` · `karpathy-llm-wiki` · `claude-code` · `claude-code-plugin` · `claude-skills` · `agent-memory` · `llm-memory` · `knowledge-graph` · `knowledge-management` · `personal-knowledge-management` · `context-engineering` · `context-window` · `llm-evaluation` · `evals` · `ai-agents` · `coding-agents` · `memory-pruning` · `second-brain` · `markdown` · `hub-and-spoke`
 
@@ -11,6 +11,10 @@ A fork of [Karpathy's LLM Wiki](https://gist.github.com/karpathy/442a6bf55591489
 **Before:** your memory says "read a sheet's header before writing to it", and every session pays for that line. **After:** `km-audit` runs the situation on the current model with and without the rule. If the model gets it right without being told, and your past sessions agree, the rule moves to `dormant/` and stops loading. "Sensor readings are tenths of a degree" is private knowledge no model can guess, so it stays.
 
 **Use this if** you use Claude Code every day, keep memory or `CLAUDE.md` files, keep correcting Claude, and those files keep growing. It is built for one knowledge worker who controls only their own local folders, not the company's repositories, and has little time to tidy even those. Knowledge shared across a team or organisation is out of scope for now.
+
+A useful way in, though no analogy covers everything: think of the Solomon Framework as a skill with a much larger context, loaded gradually (index, then hubs, then notes), with a built-in human-in-the-loop process to refine and evolve it. The analogy leaves out the rest: the agent writes back what it learns, keeps it in git, maintains it, and measures which rules the current model still needs.
+
+Neither the Solomon Framework nor the Kainosis plugin removes the cost of moving your knowledge work into Claude Code. That move is the biggest ask, and a real source of friction. The aim is to make that cost pay back quickly and a little more with each session, asking as little of you as possible. It is an aim, not a measured result, and it covers only the work you do inside the harness.
 
 The **Solomon Framework** is the method: the thinking behind the capture, re-test and retire loop, set out in [What is different](#what-is-different) and [docs/](docs/). Its own home, written independent of any tool, is [the Solomon Framework gist](https://gist.github.com/ChiefStarKid/bb10932b9dd04752deb4db632f7c6fdc), a fork of Karpathy's. The gist treats the AI harness as an operating system with three jobs: what gets loaded, what gets written and how sessions relate. The Kainosis plugin implements the memory part. Connecting mail and other systems is not part of the plugin. It has two skills:
 - **`/kainosis:km`** closes a session: it captures what is worth keeping, records each correction as an eval case (the situation, what you expected and the model that failed), checks graph health, and writes after a short Q&A. `/kainosis:km lean` is the cheap version to run before `/compact`.
@@ -71,7 +75,7 @@ Built and tested on:
 - Windows 11; Windows PowerShell 5.1 and Git Bash
 - Python 3.13; pywin32 for the probe runner only
 - Claude Pro plan, no extra usage; models switched per task (Opus 5.5, Sonnet 5.5)
-- Memory kept in a local git repo, so every close-out and structural fix is a revertable commit. A local git repo in the memory folder is required: no remote, hosting or push is needed, and sources stay where they are, by pointer. Parallel sessions share the memory folder, and commits keep their changes revertable. Today the plugin skips the commit step if the folder is not a git repo
+- Memory kept in a local git repo, so every close-out and structural fix is a revertable commit. A local git repo in the memory folder is required: no remote, hosting or push is needed, and sources stay where they are, by pointer. For now your working documents stay out of git as well: there is usually no company repository to move them into, and files such as Word and Excel documents are locked while open, don't diff or merge, and can be large, so git would add friction for little gain. That is a scope choice for now, not a rule. Parallel sessions share the memory folder, and commits keep their changes revertable. Git is hard to learn and hard to use; the Kainosis plugin is an attempt to let the agent operate it for you. Today that covers the commits, one at each close-out; you create the repo once yourself (`git init` in the memory folder). Today the plugin skips the commit step if the folder is not a git repo
 - Work systems reached through local scripts rather than MCP servers, because the corporate environment was not mine to configure
 
 | Component | Portability | Constraint behind it |
